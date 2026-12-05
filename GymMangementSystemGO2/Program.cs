@@ -1,3 +1,8 @@
+using GymManagement.Repositories.Classes;
+using GymManagement.Repositories.Interfaces;
+using GymManagementSystemG02.Contexts;
+using Microsoft.EntityFrameworkCore;
+
 namespace GymMangementSystemGO2
 {
     public class Program
@@ -8,6 +13,31 @@ namespace GymMangementSystemGO2
 
             // Add services to the container.
             builder.Services.AddControllersWithViews();
+
+
+            // DI Container
+            //builder.Services.
+            builder.Services.AddScoped<IPlanRepository, PlanRepository>(); 
+            builder.Services.AddScoped<IMembershipRepository, MembershipRepository>();
+
+
+            builder.Services.AddDbContext<GymDbContext>(option =>
+            {
+                option.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection"));
+            });
+
+
+            // Built-in Service --> Built-in Functions
+            // Libray Service --> Extension Functions (Inside The Package)
+
+            // User-Defined Services
+            // AddScoped
+            // AddTransient
+            // AddSingleton
+
+            // Life Time
+
+
 
             var app = builder.Build();
 
