@@ -43,6 +43,18 @@ namespace GymManagement.Controllers
             });
 
 
+            // ViewData
+            //ViewData["Data01"] = "Hello From ViewData";
+
+            // ViewBag
+            //ViewBag.Data02 = "Hello From ViewBag";
+
+            // TempData
+            //TempData["Data03"] = "Hello From TempDate";
+
+
+
+
             return View(planViewModels);
         }
 
@@ -55,6 +67,9 @@ namespace GymManagement.Controllers
             if (plan is null || !plan.IsActive)
             {
                 // TODO: Show Error Message
+
+                TempData["ErrorMessage"] = "This Plan Can't Be Updated";
+
                 return RedirectToAction(nameof(Index));
             }
             var flag = await _membershipRepository.AnyAsync(M => M.Id == id && M.EndDate > DateTime.Now, ct);
@@ -62,6 +77,9 @@ namespace GymManagement.Controllers
     if (flag)
             {
                 // TODO: Show Error Message
+
+                TempData["ErrorMessage"] = "This Plan Can't Be Updated";
+
                 return RedirectToAction(nameof(Index));
             }
 
@@ -84,6 +102,9 @@ namespace GymManagement.Controllers
             if (planFromDb is null || !planFromDb.IsActive)
             {
                 // TODO: Show Error Message
+
+                TempData["ErrorMessage"] = "This Plan Can't Be Updated";
+
                 return RedirectToAction(nameof(Index));
             }
             var flag = await _membershipRepository.AnyAsync(M => M.PlanId == id && M.EndDate > DateTime.Now, ct);
@@ -92,6 +113,9 @@ namespace GymManagement.Controllers
             if (flag)
             {
                 // TODO: Show Error Message
+
+                TempData["ErrorMessage"] = "This Plan Can't Be Updated";
+
                 return RedirectToAction(nameof(Index));
             }
 
@@ -119,20 +143,22 @@ namespace GymManagement.Controllers
             planFromDb.UpdateAt = DateTime.Now;
 
 
-            // Save Changes
-            var result = await _planRepository.UpdateAsync(ct);
-            if (result > 0)
+            var result = await _planRepository.UpdateAsync(ct) > 0;
+            if (result)
             {
-                // Success Message
+                TempData["SuccessMessage"] = "Plan Updated Successfully";
                 return RedirectToAction(nameof(Index));
             }
-
-
-            ModelState.AddModelError(string.Empty, "Failed To Edit Plan !");
-            return View(plan);
-
+            else
+            {
+                ModelState.AddModelError(string.Empty, "Plan Failed To Update");
+                return View(plan);
+            }
         }
 
 
     }
+
+
 }
+
